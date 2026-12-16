@@ -3,11 +3,11 @@ const MANIFEST = 'flutter-app-manifest';
 const TEMP = 'flutter-temp-cache';
 const CACHE_NAME = 'flutter-app-cache';
 
-const RESOURCES = {"flutter_bootstrap.js": "e8161fc721a867e97f106a4c4778f454",
+const RESOURCES = {"flutter_bootstrap.js": "c9f276f5cfc76f39bd6250bc9d59f37d",
 "version.json": "fe51211692fd31dd3d961ddf97cc1576",
 "index.html": "a3d36414daa20d1f760f163d580f835e",
 "/": "a3d36414daa20d1f760f163d580f835e",
-"main.dart.js": "b2a5310629cbecca702af8d6596152ed",
+"main.dart.js": "ede5b62c89dcd03c10f7ed8f2f251a9b",
 "flutter.js": "76f08d47ff9f5715220992f993002504",
 "assets/AssetManifest.json": "c4e67633de2d0abbc474f5cc19975683",
 "assets/NOTICES": "de73b0502e02771458b0b85d5e92afcf",
@@ -20,7 +20,7 @@ const RESOURCES = {"flutter_bootstrap.js": "e8161fc721a867e97f106a4c4778f454",
 "assets/assets/race/additional_animals.png": "0538a6ec92766c4059941f7bf41c9fd8",
 "assets/assets/race/extended.png": "50cd80e7c3ff3c84ec93de4a6725a5b8",
 "assets/assets/data/vocabularies.json": "3484251f688adf42f8efd6c8c94a8175",
-"vocabulary_reminders.js": "70787e5d8022ec63ef0c8eb8a5702763",
+"vocabulary_reminders.js": "f0767296ec32e945153b589e7b00be81",
 "reminders/worker.js": "aaaab7ed9d4df728177361b19e143787",
 "notes_pdf.js": "a3096c6ad2bdacb5d5dfb7f1dce0829b",
 "canvaskit/skwasm_st.js": "d1326ceef381ad382ab492ba5d96f04d",

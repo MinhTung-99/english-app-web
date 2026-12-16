@@ -9,9 +9,18 @@
   let registration;
   let currentPlan = [];
 
-  const supported = () => window.isSecureContext &&
-    'Notification' in window && 'serviceWorker' in navigator && 'locks' in navigator;
-  const allowed = () => supported() && Notification.permission === 'granted';
+  function supportProblem() {
+    if (!window.isSecureContext) return 'insecure';
+    if (typeof window.Notification?.requestPermission === 'function' &&
+        'serviceWorker' in navigator) return null;
+    const appleMobile = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const installed = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+    if (appleMobile && !installed) return 'ios-tab';
+    return 'unsupported';
+  }
+
+  const allowed = () => supportProblem() === null && Notification.permission === 'granted';
 
   async function activeRegistration() {
     registration ??= navigator.serviceWorker.register(new URL('worker.js', scope))
@@ -61,7 +70,7 @@
     if (!due || now - due.time > grace || !allowed()) return;
     try {
       const worker = await activeRegistration();
-      await navigator.locks.request(shownKey, async () => {
+      async function showOnce() {
         const latest = Number(localStorage.getItem(shownKey) ?? 0);
         if (!allowed() || latest >= due.time ||
             !storedPlan().some(entry => entry.time === due.time)) return;
@@ -69,13 +78,23 @@
         const word = String(fields.word ?? Object.values(fields)[0] ?? '').trim();
         const title = word || 'Ôn từ vựng';
         const body = [fields.ipa, fields.mean || fields.meaning].filter(Boolean).join(' · ');
-        await worker.showNotification(title, {
-          body,
-          tag: shownKey + ':' + due.time,
-          data: { word: JSON.stringify({ section: due.section, fields }) },
-        });
-        localStorage.setItem(shownKey, String(due.time));
-      });
+        const stamp = String(due.time);
+        localStorage.setItem(shownKey, stamp);
+        try {
+          await worker.showNotification(title, {
+            body,
+            tag: shownKey + ':' + due.time,
+            data: { word: JSON.stringify({ section: due.section, fields }) },
+          });
+        } catch (error) {
+          if (localStorage.getItem(shownKey) === stamp) {
+            localStorage.setItem(shownKey, String(latest));
+          }
+          throw error;
+        }
+      }
+      if (navigator.locks) await navigator.locks.request(shownKey, showOnce);
+      else await showOnce();
     } catch (error) {
       console.warn('Vocabulary reminder could not be shown', error);
     }
@@ -102,8 +121,14 @@
   globalThis.vocabularyReminders = {
     allowed,
     async request() {
-      if (!supported()) return false;
-      return (await Notification.requestPermission()) === 'granted';
+      const problem = supportProblem();
+      if (problem) return problem;
+      if (Notification.permission !== 'default') return Notification.permission;
+      try {
+        return await Notification.requestPermission();
+      } catch (_) {
+        return 'failed';
+      }
     },
     async sync(serialized) {
       const entries = JSON.parse(serialized);
