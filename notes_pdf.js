@@ -78,11 +78,15 @@
     return document;
   }
 
-  async function annotatedPdf(bytes, ink) {
-    if (Object.keys(ink).length === 0) return bytes;
+  function pdfWriter() {
     writer ??= import('https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/+esm')
       .catch(error => { writer = null; throw error; });
-    const { PDFDocument, rgb, LineCapStyle } = await writer;
+    return writer;
+  }
+
+  async function annotatedPdf(bytes, ink) {
+    if (Object.keys(ink).length === 0) return bytes;
+    const { PDFDocument, rgb, LineCapStyle } = await pdfWriter();
     const pdf = await PDFDocument.load(bytes);
     for (const [index, strokes] of Object.entries(ink)) {
       const page = pdf.getPage(Number(index));
@@ -119,6 +123,25 @@
     return pdf.save();
   }
 
+  function replaceDocument(record, changes, { clearDraft = false } = {}) {
+    return transaction(['documents', 'reading'], 'readwrite', tx => {
+      const documents = tx.objectStore('documents');
+      const current = documents.get(record.id);
+      current.onsuccess = () => {
+        if (current.result?.revision !== record.revision) {
+          tx.abort();
+          return;
+        }
+        documents.put({ ...record, ...changes, revision: record.revision + 1 });
+        if (clearDraft) {
+          const reading = tx.objectStore('reading');
+          const state = reading.get(record.id);
+          state.onsuccess = () => reading.put({ id: record.id, ...state.result, ink: {} });
+        }
+      };
+    });
+  }
+
   globalThis.vocabularyNotes = {
     list: () => transaction(['documents'], 'readonly', (tx, done) => {
       const request = tx.objectStore('documents').openCursor();
@@ -138,6 +161,7 @@
       await transaction(['documents'], 'readwrite', tx => {
         tx.objectStore('documents').add({ id, name, pages, bytes, revision: 0 });
       });
+      return id;
     },
     async state(id) {
       return JSON.stringify(await read('reading', id) ?? {});
@@ -175,20 +199,16 @@
     async save(id, serialized) {
       const record = await documentFor(id);
       const bytes = await annotatedPdf(record.bytes, JSON.parse(serialized));
-      await transaction(['documents', 'reading'], 'readwrite', tx => {
-        const documents = tx.objectStore('documents');
-        const current = documents.get(id);
-        current.onsuccess = () => {
-          if (current.result?.revision !== record.revision) {
-            tx.abort();
-            return;
-          }
-          documents.put({ ...record, bytes, revision: record.revision + 1 });
-          const reading = tx.objectStore('reading');
-          const state = reading.get(id);
-          state.onsuccess = () => reading.put({ id, ...state.result, ink: {} });
-        };
-      });
+      await replaceDocument(record, { bytes }, { clearDraft: true });
+    },
+    async appendBlankPage(id) {
+      const record = await documentFor(id);
+      const { PDFDocument, PageSizes } = await pdfWriter();
+      const pdf = await PDFDocument.load(record.bytes);
+      pdf.addPage(PageSizes.A4);
+      const pages = pdf.getPageCount();
+      await replaceDocument(record, { bytes: await pdf.save(), pages });
+      return pages;
     },
     async download(id, serialized) {
       const record = await documentFor(id);
