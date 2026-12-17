@@ -149,17 +149,17 @@
       request.onsuccess = () => {
         const cursor = request.result;
         if (!cursor) return done(JSON.stringify(files));
-        const { id, name, pages } = cursor.value;
-        files.push({ id, name, pages });
+        const { id, name, pages, createdInNotes = false } = cursor.value;
+        files.push({ id, name, pages, createdInNotes });
         cursor.continue();
       };
     }),
-    async add(name, bytes) {
+    async add(name, bytes, createdInNotes = false) {
       const pages = await withPdf(bytes, pdf => pdf.numPages);
       if (pages < 1) throw new Error('PDF has no pages');
       const id = crypto.randomUUID();
       await transaction(['documents'], 'readwrite', tx => {
-        tx.objectStore('documents').add({ id, name, pages, bytes, revision: 0 });
+        tx.objectStore('documents').add({ id, name, pages, bytes, createdInNotes, revision: 0 });
       });
       return id;
     },
