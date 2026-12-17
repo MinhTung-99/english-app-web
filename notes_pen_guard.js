@@ -13,7 +13,7 @@
     if (!inInkViewport || !event.cancelable) return;
     for (let i = 0; i < event.changedTouches.length; i++) {
       const touch = event.changedTouches.item(i);
-      if (inInkViewport(touch.clientX, touch.clientY)) {
+      if (touch.touchType === 'stylus' && inInkViewport(touch.clientX, touch.clientY)) {
         event.preventDefault();
         return;
       }
