@@ -172,12 +172,13 @@
       tx.objectStore('documents').delete(id);
       tx.objectStore('reading').delete(id);
     }),
-    async preview(id, index) {
+    async preview(id, index, longestSide) {
       const { bytes } = await documentFor(id);
       return withPdf(bytes, async pdf => {
         const page = await pdf.getPage(index + 1);
         const full = page.getViewport({ scale: 1 });
-        const viewport = page.getViewport({ scale: 1600 / Math.max(full.width, full.height) });
+        const pixels = Math.min(Math.max(longestSide ?? 1600, 1), 4096);
+        const viewport = page.getViewport({ scale: pixels / Math.max(full.width, full.height) });
         const canvas = document.createElement('canvas');
         canvas.width = Math.max(1, Math.round(viewport.width));
         canvas.height = Math.max(1, Math.round(viewport.height));
