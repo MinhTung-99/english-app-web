@@ -167,6 +167,7 @@
       return JSON.stringify(await read('reading', id) ?? {});
     },
     rememberPage: (id, page) => updateReading(id, { page }),
+    rememberZoom: (id, zoom) => updateReading(id, { zoom }),
     draft: (id, ink) => updateReading(id, { ink: JSON.parse(ink) }),
     remove: id => transaction(['documents', 'reading'], 'readwrite', tx => {
       tx.objectStore('documents').delete(id);

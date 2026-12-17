@@ -3,11 +3,11 @@ const MANIFEST = 'flutter-app-manifest';
 const TEMP = 'flutter-temp-cache';
 const CACHE_NAME = 'flutter-app-cache';
 
-const RESOURCES = {"flutter_bootstrap.js": "8d0f2127bcd389b90f0b565c9af8c569",
+const RESOURCES = {"flutter_bootstrap.js": "e3e54625ed3123093fa0d6fa22c4eed9",
 "version.json": "fe51211692fd31dd3d961ddf97cc1576",
 "index.html": "1a8c44bbc2826a6f04412423a8037207",
 "/": "1a8c44bbc2826a6f04412423a8037207",
-"main.dart.js": "774889753c31f53f9bd75ac8e5e8e0b2",
+"main.dart.js": "3b9d84ae8d364331ff3a9d6d3b1fd2c4",
 "notes_pen_guard.js": "53e191904bd71debf17cd12a943db751",
 "flutter.js": "76f08d47ff9f5715220992f993002504",
 "assets/AssetManifest.json": "c4e67633de2d0abbc474f5cc19975683",
@@ -23,7 +23,7 @@ const RESOURCES = {"flutter_bootstrap.js": "8d0f2127bcd389b90f0b565c9af8c569",
 "assets/assets/data/vocabularies.json": "405dc4ed59cf7991fed8cafcfa3ea908",
 "vocabulary_reminders.js": "f0767296ec32e945153b589e7b00be81",
 "reminders/worker.js": "aaaab7ed9d4df728177361b19e143787",
-"notes_pdf.js": "1b36ca94272c5ab6f1c5507439bd9e67",
+"notes_pdf.js": "29cea6d45d81072edd5705623a49c86e",
 "canvaskit/skwasm_st.js": "d1326ceef381ad382ab492ba5d96f04d",
 "canvaskit/skwasm.js": "f2ad9363618c5f62e813740099a80e63",
 "canvaskit/skwasm.js.symbols": "80806576fa1056b43dd6d0b445b4b6f7",
