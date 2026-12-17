@@ -168,6 +168,7 @@
     },
     rememberPage: (id, page) => updateReading(id, { page }),
     rememberZoom: (id, zoom) => updateReading(id, { zoom }),
+    rememberView: (id, view) => updateReading(id, JSON.parse(view)),
     draft: (id, ink) => updateReading(id, { ink: JSON.parse(ink) }),
     remove: id => transaction(['documents', 'reading'], 'readwrite', tx => {
       tx.objectStore('documents').delete(id);
