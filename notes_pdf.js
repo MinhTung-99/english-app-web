@@ -132,7 +132,7 @@
           tx.abort();
           return;
         }
-        documents.put({ ...record, ...changes, revision: record.revision + 1 });
+        documents.put({ ...current.result, ...changes, revision: record.revision + 1 });
         if (clearDraft) {
           const reading = tx.objectStore('reading');
           const state = reading.get(record.id);
@@ -169,6 +169,17 @@
     rememberPage: (id, page) => updateReading(id, { page }),
     rememberZoom: (id, zoom) => updateReading(id, { zoom }),
     rememberView: (id, view) => updateReading(id, JSON.parse(view)),
+    rename: (id, name) => transaction(['documents'], 'readwrite', tx => {
+      const store = tx.objectStore('documents');
+      const request = store.get(id);
+      request.onsuccess = () => {
+        if (!request.result) {
+          tx.abort();
+          return;
+        }
+        store.put({ ...request.result, name });
+      };
+    }),
     draft: (id, ink) => updateReading(id, { ink: JSON.parse(ink) }),
     remove: id => transaction(['documents', 'reading'], 'readwrite', tx => {
       tx.objectStore('documents').delete(id);
