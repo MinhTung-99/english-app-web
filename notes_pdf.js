@@ -36,6 +36,9 @@
     request.onsuccess = () => done(request.result);
   });
 
+  // Store images separately from drafts so ink saves never copy the cover.
+  const coverKey = id => 'cover:' + id;
+
   async function updateReading(id, changes) {
     await transaction(['documents', 'reading'], 'readwrite', tx => {
       const exists = tx.objectStore('documents').getKey(id);
@@ -176,9 +179,26 @@
       };
     }),
     draft: (id, ink) => updateReading(id, { ink: JSON.parse(ink) }),
+    async readCover(id) {
+      return (await read('reading', coverKey(id)))?.bytes ?? null;
+    },
+    writeCover: (id, bytes) => transaction(['documents', 'reading'], 'readwrite', tx => {
+      const exists = tx.objectStore('documents').getKey(id);
+      exists.onsuccess = () => {
+        if (exists.result === undefined) {
+          tx.abort();
+          return;
+        }
+        const store = tx.objectStore('reading');
+        const key = coverKey(id);
+        if (bytes == null) store.delete(key);
+        else store.put({ id: key, bytes });
+      };
+    }),
     remove: id => transaction(['documents', 'reading'], 'readwrite', tx => {
       tx.objectStore('documents').delete(id);
       tx.objectStore('reading').delete(id);
+      tx.objectStore('reading').delete(coverKey(id));
     }),
     async preview(id, index, longestSide, darkPaper = false) {
       const { bytes, createdInNotes } = await documentFor(id);
