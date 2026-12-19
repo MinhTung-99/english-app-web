@@ -108,7 +108,7 @@
       }
       for (const stroke of strokes) {
         const size = Math.min(box.width, box.height) * stroke.width;
-        const color = rgb((stroke.rgb >> 16) / 255, ((stroke.rgb >> 8) & 255) / 255, (stroke.rgb & 255) / 255);
+        const color = rgb(((stroke.rgb >> 16) & 255) / 255, ((stroke.rgb >> 8) & 255) / 255, (stroke.rgb & 255) / 255);
         let start = point(stroke.points[0], stroke.points[1]);
         if (stroke.points.length === 2) {
           page.drawCircle({ ...start, size: size / 2, color });
@@ -123,8 +123,8 @@
     return pdf.save();
   }
 
-  function replaceDocument(record, changes, { clearDraft = false } = {}) {
-    return transaction(['documents', 'reading'], 'readwrite', tx => {
+  function replaceDocument(record, changes) {
+    return transaction(['documents'], 'readwrite', tx => {
       const documents = tx.objectStore('documents');
       const current = documents.get(record.id);
       current.onsuccess = () => {
@@ -133,11 +133,6 @@
           return;
         }
         documents.put({ ...current.result, ...changes, revision: record.revision + 1 });
-        if (clearDraft) {
-          const reading = tx.objectStore('reading');
-          const state = reading.get(record.id);
-          state.onsuccess = () => reading.put({ id: record.id, ...state.result, ink: {} });
-        }
       };
     });
   }
@@ -185,8 +180,8 @@
       tx.objectStore('documents').delete(id);
       tx.objectStore('reading').delete(id);
     }),
-    async preview(id, index, longestSide) {
-      const { bytes } = await documentFor(id);
+    async preview(id, index, longestSide, darkPaper = false) {
+      const { bytes, createdInNotes } = await documentFor(id);
       return withPdf(bytes, async pdf => {
         const page = await pdf.getPage(index + 1);
         const full = page.getViewport({ scale: 1 });
@@ -199,7 +194,7 @@
           await page.render({
             canvasContext: canvas.getContext('2d', { alpha: false }),
             viewport,
-            background: 'white',
+            background: darkPaper && createdInNotes ? 'black' : 'white',
           }).promise;
           const blob = await new Promise((resolve, reject) => {
             canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Cannot render PDF')), 'image/png');
@@ -209,11 +204,6 @@
           canvas.width = canvas.height = 0;
         }
       });
-    },
-    async save(id, serialized) {
-      const record = await documentFor(id);
-      const bytes = await annotatedPdf(record.bytes, JSON.parse(serialized));
-      await replaceDocument(record, { bytes }, { clearDraft: true });
     },
     async appendBlankPage(id) {
       const record = await documentFor(id);
