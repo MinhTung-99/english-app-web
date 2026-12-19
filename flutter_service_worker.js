@@ -3,13 +3,16 @@ const MANIFEST = 'flutter-app-manifest';
 const TEMP = 'flutter-temp-cache';
 const CACHE_NAME = 'flutter-app-cache';
 
-const RESOURCES = {"flutter_bootstrap.js": "3ad24cf17386747b3eecd6fae7f30a45",
+const RESOURCES = {"flutter_bootstrap.js": "7f1eee8c362d84e030794e34115e117d",
 "version.json": "fe51211692fd31dd3d961ddf97cc1576",
-"index.html": "1a8c44bbc2826a6f04412423a8037207",
-"/": "1a8c44bbc2826a6f04412423a8037207",
-"main.dart.js": "6d279996b8cd843a24f5fc35e9ad4e61",
+"index.html": "dfef0efdc032eddedd6630e0b90065fd",
+"/": "dfef0efdc032eddedd6630e0b90065fd",
+"main.dart.js": "1cd2e62f5fef8751603f87503067fec9",
+"pronunciation_worker.js": "6a3f498a8b1007a59f6214e1e68fbfb6",
 "notes_pen_guard.js": "53e191904bd71debf17cd12a943db751",
 "flutter.js": "76f08d47ff9f5715220992f993002504",
+"pronunciation_audio.js": "e5a791221765a9a79a61e5bf153c2a2e",
+"pronunciation-check.html": "3583d62e0bd6af7a51abd35b5c067c62",
 "assets/AssetManifest.json": "c4e67633de2d0abbc474f5cc19975683",
 "assets/NOTICES": "eea56afa4aa9e23a36de187395b49f20",
 "assets/FontManifest.json": "7b2a36307916a9721811788013e65289",

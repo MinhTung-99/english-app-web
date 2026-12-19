@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kiểm tra âm thanh iPhone</title>
+<style>body{font:16px system-ui;margin:20px}button{display:block;margin:12px 0;padding:12px;font:inherit}pre{white-space:pre-wrap}</style>
+<h1>Kiểm tra âm thanh iPhone</h1>
+<p>Bấm từng nút, chờ một giây và ghi lại nút nào nghe được.</p>
+<button id="default">1. Đọc bằng giọng mặc định</button>
+<button id="selected">2. Đọc bằng giọng app chọn</button>
+<button id="playback">3. Đọc bằng chế độ phát media</button>
+<button id="media">4. Phát tiếng bíp</button>
+<pre aria-live="polite"></pre>
+<script>
+const synth = window.speechSynthesis;
+const status = document.querySelector('pre');
+function report(data) {
+  status.textContent += JSON.stringify(data) + '\n';
+  fetch('/__speech/status', { method: 'POST', body: JSON.stringify(data), keepalive: true }).catch(() => {});
+}
+report({ probe: 'loaded', speechAvailable: !!synth });
+let current;
+const media = new Audio('data:audio/wav;base64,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');
+document.querySelector('#media').onclick = () => {
+  media.currentTime = 0;
+  media.play().then(
+    () => report({ probe: 'media', event: 'playing' }),
+    error => report({ probe: 'media', event: 'error', name: error.name })
+  );
+};
+for (const button of document.querySelectorAll('button:not(#media)')) {
+  button.onclick = () => {
+    const probe = button.id;
+    try {
+      const voices = synth.getVoices().filter(v => /^en(?:[-_]|$)/i.test(v.lang));
+      const local = voices.filter(v => v.localService);
+      const choices = local.length ? local : voices;
+      const voice = choices.find(v => v.default) ?? choices.find(v => /^en[-_]us$/i.test(v.lang)) ?? choices[0];
+      if (synth.pending || synth.speaking) synth.cancel();
+      if (navigator.audioSession) navigator.audioSession.type = probe === 'playback' ? 'playback' : 'auto';
+      const utterance = current = new SpeechSynthesisUtterance('Hello, this is an English pronunciation test.');
+      utterance.lang = probe === 'selected' && voice ? voice.lang : 'en-US';
+      if (probe === 'selected' && voice) utterance.voice = voice;
+      report({ probe, event: 'tap', voice: utterance.voice?.name, english: voices.length,
+        audioSession: navigator.audioSession?.type, active: navigator.userActivation?.isActive });
+      for (const type of ['start', 'end', 'error']) {
+        utterance.addEventListener(type, event => report({
+          probe, event: type, code: event.error, elapsed: event.elapsedTime
+        }));
+      }
+      synth.speak(current);
+    } catch (error) {
+      report({ probe, event: 'exception', name: error.name, message: error.message });
+    }
+  };
+}
+</script>
+</html>
