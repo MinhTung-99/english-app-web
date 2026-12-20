@@ -87,11 +87,15 @@
     return writer;
   }
 
-  async function annotatedPdf(bytes, ink, ruling) {
-    if (!ruling && Object.keys(ink).length === 0) return bytes;
-    const { PDFDocument, rgb, LineCapStyle } = await pdfWriter();
+  async function annotatedPdf(bytes, inkPages, ruling, strokesForPage) {
+    if (!ruling && inkPages.length === 0) return bytes;
+    const {
+      PDFDocument, rgb, LineCapStyle, LineJoinStyle, pushGraphicsState,
+      popGraphicsState, setStrokingColor, setLineWidth, setLineCap, setLineJoin,
+      moveTo, lineTo, appendBezierCurve, closePath, stroke: strokePath,
+    } = await pdfWriter();
     const pdf = await PDFDocument.load(bytes);
-    const pages = ruling ? pdf.getPageIndices() : Object.keys(ink).map(Number);
+    const pages = ruling ? pdf.getPageIndices() : inkPages;
     for (const index of pages) {
       const page = pdf.getPage(index);
       const crop = page.getCropBox();
@@ -102,6 +106,9 @@
       const height = Math.min(crop.y + crop.height, media.y + media.height) - y;
       const box = width > 0 && height > 0 ? { x, y, width, height } : media;
       const rotation = (page.getRotation().angle % 360 + 360) % 360;
+      const rotated = rotation === 90 || rotation === 270;
+      const visibleWidth = rotated ? box.height : box.width;
+      const visibleHeight = rotated ? box.width : box.height;
       function point(u, v) {
         let horizontal = u;
         let vertical = 1 - v;
@@ -111,9 +118,6 @@
         return { x: box.x + horizontal * box.width, y: box.y + vertical * box.height };
       }
       if (ruling) {
-        const rotated = rotation === 90 || rotation === 270;
-        const visibleWidth = rotated ? box.height : box.width;
-        const visibleHeight = rotated ? box.width : box.height;
         const aspect = visibleWidth / visibleHeight;
         const top = ruling.top * aspect;
         const step = ruling.spacing * aspect;
@@ -127,17 +131,44 @@
           });
         }
       }
-      for (const stroke of ink[index] ?? []) {
+      const strokes = JSON.parse(strokesForPage(index, visibleWidth, visibleHeight));
+      for (const stroke of strokes) {
         const size = Math.min(box.width, box.height) * stroke.width;
         const color = rgb(((stroke.rgb >> 16) & 255) / 255, ((stroke.rgb >> 8) & 255) / 255, (stroke.rgb & 255) / 255);
-        let start = point(stroke.points[0], stroke.points[1]);
-        if (stroke.points.length === 2) {
-          page.drawCircle({ ...start, size: size / 2, color });
+        if (stroke.dot) {
+          page.drawCircle({ ...point(...stroke.dot), size: size / 2, color });
+          continue;
         }
-        for (let i = 2; i < stroke.points.length; i += 2) {
-          const end = point(stroke.points[i], stroke.points[i + 1]);
-          page.drawLine({ start, end, thickness: size, color, lineCap: LineCapStyle.Round });
-          start = end;
+        const operators = [
+          pushGraphicsState(), setStrokingColor(color), setLineWidth(size),
+          setLineCap(LineCapStyle.Round), setLineJoin(LineJoinStyle.Round),
+        ];
+        let current;
+        for (const [command, u, v, endU, endV] of stroke.path) {
+          if (command === 'Z') {
+            operators.push(closePath());
+            continue;
+          }
+          const position = point(u, v);
+          if (command === 'Q') {
+            // PDF represents a quadratic segment as an equivalent cubic Bézier.
+            const end = point(endU, endV);
+            operators.push(appendBezierCurve(
+              current.x + (position.x - current.x) * 2 / 3,
+              current.y + (position.y - current.y) * 2 / 3,
+              end.x + (position.x - end.x) * 2 / 3,
+              end.y + (position.y - end.y) * 2 / 3,
+              end.x, end.y,
+            ));
+            current = end;
+          } else {
+            operators.push(command === 'M' ? moveTo(position.x, position.y) : lineTo(position.x, position.y));
+            current = position;
+          }
+        }
+        operators.push(strokePath(), popGraphicsState());
+        for (let i = 0; i < operators.length; i += 512) {
+          page.pushOperators(...operators.slice(i, i + 512));
         }
       }
     }
@@ -252,10 +283,10 @@
       await replaceDocument(record, { bytes: await pdf.save(), pages });
       return pages;
     },
-    async download(id, serialized, ruling) {
+    async download(id, inkPages, ruling, strokesForPage) {
       const record = await documentFor(id);
       const bytes = await annotatedPdf(
-        record.bytes, JSON.parse(serialized), ruling && record.createdInNotes ? JSON.parse(ruling) : null,
+        record.bytes, inkPages, ruling && record.createdInNotes ? JSON.parse(ruling) : null, strokesForPage,
       );
       const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
       const link = document.createElement('a');
