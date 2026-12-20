@@ -87,12 +87,13 @@
     return writer;
   }
 
-  async function annotatedPdf(bytes, ink) {
-    if (Object.keys(ink).length === 0) return bytes;
+  async function annotatedPdf(bytes, ink, ruling) {
+    if (!ruling && Object.keys(ink).length === 0) return bytes;
     const { PDFDocument, rgb, LineCapStyle } = await pdfWriter();
     const pdf = await PDFDocument.load(bytes);
-    for (const [index, strokes] of Object.entries(ink)) {
-      const page = pdf.getPage(Number(index));
+    const pages = ruling ? pdf.getPageIndices() : Object.keys(ink).map(Number);
+    for (const index of pages) {
+      const page = pdf.getPage(index);
       const crop = page.getCropBox();
       const media = page.getMediaBox();
       const x = Math.max(crop.x, media.x);
@@ -109,7 +110,24 @@
         if (rotation === 270) [horizontal, vertical] = [1 - v, 1 - u];
         return { x: box.x + horizontal * box.width, y: box.y + vertical * box.height };
       }
-      for (const stroke of strokes) {
+      if (ruling) {
+        const rotated = rotation === 90 || rotation === 270;
+        const visibleWidth = rotated ? box.height : box.width;
+        const visibleHeight = rotated ? box.width : box.height;
+        const aspect = visibleWidth / visibleHeight;
+        const top = ruling.top * aspect;
+        const step = ruling.spacing * aspect;
+        const color = rgb(ruling.gray, ruling.gray, ruling.gray);
+        for (let line = top; line <= 1 - top; line += step) {
+          page.drawLine({
+            start: point(ruling.inset, line),
+            end: point(1 - ruling.inset, line),
+            thickness: visibleWidth * ruling.thickness,
+            color,
+          });
+        }
+      }
+      for (const stroke of ink[index] ?? []) {
         const size = Math.min(box.width, box.height) * stroke.width;
         const color = rgb(((stroke.rgb >> 16) & 255) / 255, ((stroke.rgb >> 8) & 255) / 255, (stroke.rgb & 255) / 255);
         let start = point(stroke.points[0], stroke.points[1]);
@@ -234,9 +252,11 @@
       await replaceDocument(record, { bytes: await pdf.save(), pages });
       return pages;
     },
-    async download(id, serialized) {
+    async download(id, serialized, ruling) {
       const record = await documentFor(id);
-      const bytes = await annotatedPdf(record.bytes, JSON.parse(serialized));
+      const bytes = await annotatedPdf(
+        record.bytes, JSON.parse(serialized), ruling && record.createdInNotes ? JSON.parse(ruling) : null,
+      );
       const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
       const link = document.createElement('a');
       link.href = url;
