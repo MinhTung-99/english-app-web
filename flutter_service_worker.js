@@ -3,17 +3,19 @@ const MANIFEST = 'flutter-app-manifest';
 const TEMP = 'flutter-temp-cache';
 const CACHE_NAME = 'flutter-app-cache';
 
-const RESOURCES = {"flutter_bootstrap.js": "bbe737bab31d4a1c0402fdb4b280208a",
+const RESOURCES = {"flutter_bootstrap.js": "949c793155311815aa03d9e5eb9affc2",
 "version.json": "fe51211692fd31dd3d961ddf97cc1576",
-"index.html": "8cd025afedecf29aa11ac90fda84f750",
-"/": "8cd025afedecf29aa11ac90fda84f750",
-"main.dart.js": "571950b805fe2617e7082ebf20f23200",
+"index.html": "5a61d772194a957c75fe989edfe4990d",
+"/": "5a61d772194a957c75fe989edfe4990d",
+"main.dart.js": "3ead4409b3e91ab68b50cc80fa1133aa",
 "pronunciation_worker.js": "6a3f498a8b1007a59f6214e1e68fbfb6",
 "notes_pen_guard.js": "53e191904bd71debf17cd12a943db751",
 "flutter.js": "76f08d47ff9f5715220992f993002504",
 "pronunciation_audio.js": "e5a791221765a9a79a61e5bf153c2a2e",
 "pronunciation-check.html": "3583d62e0bd6af7a51abd35b5c067c62",
+"icons/book-180.png": "fcb10bdac306558664ed36ba776c46c9",
 "icons/icon-192.png": "bfdb1bf1ffa47e617a199fc98c85d503",
+"icons/book-32.png": "cfd1d9cf9b12a95181f28492e89fe6c3",
 "icons/icon-512.png": "de4d3a684664c1a05a23af8ead32ed65",
 "manifest.json": "5ffd5013985880c4d952a0288f79d4d8",
 "assets/AssetManifest.json": "f1d729c7f2cf0a5afd3afbae7216ebe2",
