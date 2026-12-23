@@ -15,7 +15,8 @@
         'serviceWorker' in navigator) return null;
     const appleMobile = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
       (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    const installed = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+    const installed = navigator.standalone ||
+      matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
     if (appleMobile && !installed) return 'ios-tab';
     return 'unsupported';
   }

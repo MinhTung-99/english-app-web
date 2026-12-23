@@ -3,11 +3,29 @@
 <head>
   <base href="/english-app-web/">
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f3ec">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#101513">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="description" content="Học từ vựng, luyện viết tiếng Anh và ghi chú PDF.">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
   <title>Từ vựng</title>
+  <style>
+    html { background: #f4f3ec; }
+    @media (prefers-color-scheme: dark) {
+      html { background: #101513; }
+    }
+    #safe-area-insets {
+      position: fixed;
+      visibility: hidden;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right)
+        env(safe-area-inset-bottom) env(safe-area-inset-left);
+    }
+  </style>
 </head>
 <body>
+  <div id="safe-area-insets" aria-hidden="true"></div>
   <script src="notes_pdf.js?v=ink-curves"></script>
   <script src="pronunciation_audio.js"></script>
   <script src="vocabulary_reminders.js"></script>
