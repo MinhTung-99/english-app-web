@@ -3,7 +3,7 @@ const MANIFEST = 'flutter-app-manifest';
 const TEMP = 'flutter-temp-cache';
 const CACHE_NAME = 'flutter-app-cache';
 
-const RESOURCES = {"flutter_bootstrap.js": "639d1798b4e0bd2783f865b74249f758",
+const RESOURCES = {"flutter_bootstrap.js": "1bdbccbf065d3ec62c8fd43dde252c55",
 "version.json": "fe51211692fd31dd3d961ddf97cc1576",
 "splash/iphone-air-landscape-dark.png": "8ec7d18b1d31c458f258fa95b0044e3d",
 "splash/iphone-air-portrait-light.png": "d2a5d191ee55ae80941208813463c628",
@@ -11,7 +11,7 @@ const RESOURCES = {"flutter_bootstrap.js": "639d1798b4e0bd2783f865b74249f758",
 "splash/iphone-air-portrait-dark.png": "16eac104d4d2c0e4beded4301a1fbd61",
 "index.html": "ec26373015801a3b0e1d57a9315dd73b",
 "/": "ec26373015801a3b0e1d57a9315dd73b",
-"main.dart.js": "57b4a3d8972b2e99004852f259532597",
+"main.dart.js": "efaf2f37eaacb603f523a86a4a8c4902",
 "pronunciation_worker.js": "6a3f498a8b1007a59f6214e1e68fbfb6",
 "notes_pen_guard.js": "53e191904bd71debf17cd12a943db751",
 "flutter.js": "76f08d47ff9f5715220992f993002504",
