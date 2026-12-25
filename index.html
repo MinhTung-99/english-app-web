@@ -22,7 +22,6 @@
   <style>
     :root {
       --app-surface: #f4f3ec;
-      --app-top-inset: env(safe-area-inset-top, 0px);
     }
     @media (prefers-color-scheme: dark) {
       :root { --app-surface: #0e1513; }
@@ -41,31 +40,16 @@
     #safe-area-insets {
       position: fixed;
       visibility: hidden;
-      padding: var(--app-top-inset) env(safe-area-inset-right, 0px)
+      width: 0;
+      height: 0;
+      box-sizing: content-box;
+      padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
         env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
-    }
-    #status-bar-fill { display: none; }
-    @supports (-webkit-touch-callout: none) {
-      @media (display-mode: standalone), (display-mode: fullscreen) {
-        :root {
-          /* Older installs can retain the translucent status bar and its fade. */
-          --app-top-inset: max(12px, calc(1.7 * env(safe-area-inset-top, 0px)));
-        }
-        #status-bar-fill {
-          display: block;
-          position: fixed;
-          inset: 0 0 auto;
-          height: var(--app-top-inset);
-          z-index: 1;
-          background-color: var(--app-surface);
-        }
-      }
     }
   </style>
 </head>
 <body>
   <div id="launch-cover" aria-hidden="true"></div>
-  <div id="status-bar-fill" aria-hidden="true"></div>
   <div id="safe-area-insets" aria-hidden="true"></div>
   <script src="notes_pdf.js?v=ink-curves"></script>
   <script src="pronunciation_audio.js"></script>
